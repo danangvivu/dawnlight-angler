@@ -69,10 +69,10 @@ function handleKeys() {
   if (keys.has('KeyF')) jig(g);
   if (keys.has('KeyQ')) { g.depthSet = clamp(g.depthSet - 0.12, 0.08, 0.97); say(g, `Hook depth ${(g.depthSet * 100) | 0}% of the water.`, 1.8); }
   if (keys.has('KeyE')) { g.depthSet = clamp(g.depthSet + 0.12, 0.08, 0.97); say(g, `Hook depth ${(g.depthSet * 100) | 0}% of the water.`, 1.8); }
-  for (let i = 0; i < 6; i++) if (keys.has(`Digit${i + 1}`)) travelTo(g, i);
+  for (let i = 0; i < 8; i++) if (keys.has(`Digit${i + 1}`)) travelTo(g, i);
   if (input.clicked && input.clickY > 676) {
-    const index = Math.floor((input.clickX - 14) / 150);
-    if (index >= 0 && index < 6) travelTo(g, index);
+    const index = Math.floor((input.clickX - 10) / 157);
+    if (index >= 0 && index < 8) travelTo(g, index);
   }
 
   if (input.pressed) {
@@ -88,14 +88,15 @@ function handleShopKeys(keys) {
   if (keys.has('KeyS')) sellCreel(g);
   if (keys.has('ArrowDown')) g.shopIndex = Math.min(items.length - 1, g.shopIndex + 1);
   if (keys.has('ArrowUp')) g.shopIndex = Math.max(0, g.shopIndex - 1);
-  if (keys.has('ArrowRight')) g.shopIndex = Math.min(items.length - 1, g.shopIndex + 9);
-  if (keys.has('ArrowLeft')) g.shopIndex = Math.max(0, g.shopIndex - 9);
+  if (keys.has('ArrowRight')) g.shopIndex = Math.min(items.length - 1, g.shopIndex + Math.ceil(items.length / 2));
+  if (keys.has('ArrowLeft')) g.shopIndex = Math.max(0, g.shopIndex - Math.ceil(items.length / 2));
   if (keys.has('Enter')) buyShopItem(g, items[g.shopIndex]);
   if (input.clicked) {
+    const rows = Math.ceil(items.length / 2);
     const col = input.clickX > 640 ? 1 : 0;
-    const row = Math.floor((input.clickY - 120) / 52);
-    const index = col * 9 + row;
-    if (index >= 0 && index < items.length && row >= 0 && row < 9) {
+    const row = Math.floor((input.clickY - 122) / 46);
+    const index = col * rows + row;
+    if (index >= 0 && index < items.length && row >= 0 && row < rows) {
       if (index === g.shopIndex) buyShopItem(g, items[index]);
       else g.shopIndex = index;
     }

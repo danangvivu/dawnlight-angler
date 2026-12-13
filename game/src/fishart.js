@@ -46,7 +46,22 @@ export function drawFish(ctx, sp, x, y, len, dir, t, opts = {}) {
     ctx.save();
     ctx.clip();
     ctx.fillStyle = sp.stripe;
-    if (sp.name === 'Perch' || sp.name === 'Sunfish') {
+    if (sp.mark === 'rainbow') {
+      ctx.globalAlpha = 0.75;
+      const bands = ['#e07b9b', '#f2b33d', '#7ec8a8', '#5d8fc9'];
+      bands.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-len * 0.45, -depth * 0.3 + i * depth * 0.17, len * 0.9, depth * 0.1); });
+      ctx.fillStyle = sp.stripe;
+    } else if (sp.mark === 'band') {
+      ctx.globalAlpha = 0.8;
+      ctx.fillRect(-len * 0.45, -depth * 0.1, len * 0.9, depth * 0.16);
+    } else if (sp.mark === 'scales' || sp.mark === 'plates') {
+      ctx.globalAlpha = sp.mark === 'plates' ? 0.85 : 0.4;
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(len * (0.3 - i * 0.14) + (r % 2) * len * 0.06, -depth * 0.28 + r * depth * 0.28, len * (sp.mark === 'plates' ? 0.045 : 0.05), 0.2, 2.9);
+        ctx.strokeStyle = sp.stripe; ctx.lineWidth = Math.max(1.2, len * 0.014); ctx.stroke();
+      }
+    } else if (sp.mark === 'bars' || sp.name === 'Perch' || sp.name === 'Sunfish') {
       ctx.globalAlpha = 0.55;
       for (let i = 0; i < 5; i++) {
         const bx = len * (0.28 - i * 0.15);
@@ -55,7 +70,7 @@ export function drawFish(ctx, sp, x, y, len, dir, t, opts = {}) {
         ctx.lineTo(bx - len * 0.1, depth * 0.6); ctx.lineTo(bx - len * 0.04, -depth * 0.6);
         ctx.fill();
       }
-    } else if (sp.name === 'Brown Trout' || sp.name === 'Pike' || sp.name === 'Grayling') {
+    } else if (sp.mark === 'spots' || sp.name === 'Brown Trout' || sp.name === 'Pike' || sp.name === 'Grayling') {
       ctx.globalAlpha = 0.7;
       for (let i = 0; i < 26; i++) {
         const sx = Math.sin(i * 37.7) * len * 0.38;

@@ -1,6 +1,7 @@
-// Dawnlight Angler — the counted content: 6 spots, 14 species, 5 baits,
-// 3 rods, 3 lines, 6 named order-givers, 1 golden koi. Every number the
-// HUD, shop and logbook show comes from these tables.
+// Dawnlight Angler — the counted content: 8 spots, 24 species, 5 baits,
+// 3 rods, 3 lines, 8 named order-givers, 4 seasons, 1 village derby and
+// 1 golden koi. Every number the HUD, shop and logbook show comes from
+// these tables.
 
 export const VIEW = { w: 1280, h: 720, surfaceY: 300, dockX: 210 };
 
@@ -24,22 +25,28 @@ export function phaseAt(hour) {
 export const SPOTS = [
   { id: 'willow', name: 'Willow Dock', depth: 4.2, current: 0.10, unlock: 0,
     blurb: 'Home water. Perch under the roots, roach in the sun.',
-    species: [['roach', 30], ['perch', 26], ['sunfish', 18], ['gudgeon', 14], ['pike', 5], ['koi', 1]] },
+    species: [['roach', 26], ['perch', 24], ['sunfish', 16], ['gudgeon', 12], ['dace', 12], ['ide', 6], ['pike', 4], ['koi', 1]] },
   { id: 'reeds', name: 'Reed Shallows', depth: 2.4, current: 0.04, unlock: 0,
     blurb: 'Warm and weedy. Tench nose the mud at first light.',
-    species: [['sunfish', 28], ['roach', 22], ['tench', 18], ['gudgeon', 16], ['crucian', 12], ['koi', 1]] },
+    species: [['sunfish', 24], ['roach', 18], ['tench', 16], ['gudgeon', 12], ['crucian', 12], ['rudd', 10], ['bleak', 8], ['koi', 1]] },
   { id: 'bridge', name: 'Stone Bridge', depth: 5.6, current: 0.30, unlock: 60,
     blurb: 'The current runs hard under the arch. Chub love it.',
-    species: [['chub', 30], ['roach', 18], ['perch', 16], ['barbel', 14], ['trout', 10], ['pike', 6]] },
+    species: [['chub', 26], ['dace', 16], ['roach', 14], ['perch', 12], ['barbel', 12], ['trout', 10], ['ide', 8], ['pike', 5]] },
   { id: 'hollow', name: 'Deep Hollow', depth: 9.5, current: 0.06, unlock: 140,
     blurb: 'Cold, dark, deep. Bream shoals and one old catfish.',
-    species: [['bream', 30], ['perch', 16], ['barbel', 14], ['catfish', 10], ['pike', 10], ['koi', 2]] },
+    species: [['bream', 26], ['perch', 14], ['barbel', 12], ['mirror', 10], ['catfish', 9], ['burbot', 8], ['pike', 8], ['koi', 2]] },
   { id: 'falls', name: 'Misty Falls', depth: 3.8, current: 0.42, unlock: 240,
     blurb: 'White water and silver trout that leap for flies.',
-    species: [['trout', 34], ['chub', 22], ['grayling', 20], ['roach', 12], ['pike', 5]] },
+    species: [['trout', 28], ['rainbow', 18], ['chub', 18], ['grayling', 16], ['dace', 10], ['roach', 8], ['pike', 4]] },
   { id: 'lantern', name: 'Lantern Pier', depth: 6.4, current: 0.14, unlock: 360,
     blurb: 'The pier lamps draw eels after dark. Bring a lantern.',
-    species: [['eel', 28], ['bream', 20], ['catfish', 16], ['perch', 14], ['tench', 10], ['koi', 3]] },
+    species: [['eel', 24], ['bream', 16], ['catfish', 14], ['zander', 14], ['perch', 12], ['tench', 8], ['burbot', 6], ['koi', 3]] },
+  { id: 'marsh', name: 'Heron Marsh', depth: 1.9, current: 0.02, unlock: 460,
+    blurb: 'Knee-deep dawn water. Herons stalk rudd and mirror carp.',
+    species: [['rudd', 26], ['mirror', 20], ['crucian', 16], ['bleak', 16], ['tench', 12], ['koi', 2]] },
+  { id: 'millrace', name: 'Old Millrace', depth: 7.8, current: 0.55, unlock: 560,
+    blurb: 'The fastest water in the valley. Zander and sterlet hold deep.',
+    species: [['zander', 24], ['ide', 20], ['rainbow', 18], ['sterlet', 10], ['burbot', 12], ['pike', 8]] },
 ];
 
 // kg: [min, max] landed weight; fight: stamina seconds and surge strength;
@@ -60,15 +67,24 @@ export const SPECIES = {
   eel:      { name: 'River Eel',    kg: [0.4, 2.6],   fight: 8.0, surge: 1.1, value: 58, hours: [18.5, 20.5], depthPref: 0.92, stars: 3, shape: 'eel', body: '#4e5d4a', belly: '#b9c2a4', fin: '#39463a', stripe: '#39463a' },
   pike:     { name: 'Pike',         kg: [1.2, 9.0],   fight: 11,  surge: 1.7, value: 64, hours: [6, 20],   depthPref: 0.5,  stars: 4, shape: 'pike',  body: '#6d8a4f', belly: '#e3e6c2', fin: '#8a6d3b', stripe: '#e8ecc8' },
   catfish:  { name: 'Wels Catfish', kg: [3.0, 18.0],  fight: 15,  surge: 2.1, value: 72, hours: [17, 20.5], depthPref: 0.9,  stars: 4, shape: 'cat',   body: '#5a5f6e', belly: '#cfd2d8', fin: '#41454f', stripe: '#41454f' },
+  dace:     { name: 'Dace',         kg: [0.05, 0.4],  fight: 2.6, surge: 0.45, value: 16, hours: [7, 19],   depthPref: 0.3,  stars: 1, shape: 'slim',  mark: 'scales', body: '#c3cfc8', belly: '#f2f4ea', fin: '#9db4a4', stripe: '#8aa294' },
+  bleak:    { name: 'Bleak',        kg: [0.02, 0.12], fight: 1.8, surge: 0.3,  value: 22, hours: [8, 20],   depthPref: 0.15, stars: 1, shape: 'slim',  mark: 'band',   body: '#d7e4e8', belly: '#ffffff', fin: '#b8ccd4', stripe: '#7fb3c8' },
+  rudd:     { name: 'Rudd',         kg: [0.1, 0.9],   fight: 3.8, surge: 0.6,  value: 28, hours: [6, 20],   depthPref: 0.28, stars: 2, shape: 'deep',  mark: 'scales', body: '#c98a3c', belly: '#f4e3b0', fin: '#c93b2e', stripe: '#a86a24' },
+  ide:      { name: 'Ide',          kg: [0.3, 2.6],   fight: 5.4, surge: 0.85, value: 36, hours: [7, 20.5], depthPref: 0.45, stars: 2, shape: 'slim',  mark: 'scales', body: '#a8b8ae', belly: '#eef0dc', fin: '#c96f4a', stripe: '#7d9484' },
+  mirror:   { name: 'Mirror Carp',  kg: [0.8, 7.5],   fight: 9.5, surge: 1.25, value: 48, hours: [5.5, 11], depthPref: 0.82, stars: 3, shape: 'deep',  mark: 'plates', body: '#b98a4a', belly: '#efdcb2', fin: '#8a5f2e', stripe: '#7d5324' },
+  rainbow:  { name: 'Rainbow Trout',kg: [0.3, 3.6],   fight: 8.2, surge: 1.4,  value: 62, hours: [6, 19],   depthPref: 0.35, stars: 3, shape: 'slim',  mark: 'rainbow',body: '#8fb0a8', belly: '#f4e8dc', fin: '#c96f7d', stripe: '#e07b9b' },
+  zander:   { name: 'Zander',       kg: [0.8, 7.0],   fight: 10,  surge: 1.55, value: 68, hours: [17, 20.5],depthPref: 0.78, stars: 4, shape: 'pike',  mark: 'bars',   body: '#8a9478', belly: '#e6e8d2', fin: '#5d6b4a', stripe: '#46543a' },
+  burbot:   { name: 'Burbot',       kg: [0.5, 4.0],   fight: 8.8, surge: 1.15, value: 66, hours: [18, 20.5],depthPref: 0.94, stars: 4, shape: 'eel',   mark: 'spots',  body: '#7a6a4a', belly: '#d8cba4', fin: '#57492e', stripe: '#463a24' },
+  sterlet:  { name: 'Sterlet',      kg: [0.6, 5.5],   fight: 11.5,surge: 1.6,  value: 110,hours: [15, 20.5],depthPref: 0.9,  stars: 5, shape: 'pike',  mark: 'plates', body: '#9aa0a8', belly: '#e8eae4', fin: '#6e767e', stripe: '#565e66' },
   koi:      { name: 'Golden Koi',   kg: [0.8, 2.2],   fight: 9.0, surge: 1.4, value: 260, hours: [5.5, 8.5], depthPref: 0.45, stars: 5, shape: 'deep', body: '#f2b33d', belly: '#ffe9a8', fin: '#e07b2a', stripe: '#fff3c4' },
 };
 
 export const BAITS = [
-  { id: 'worm',    name: 'Garden Worms', price: 0,   lure: 1.0,  loves: ['perch', 'roach', 'tench', 'eel'], note: 'Honest bait. Everything nibbles.' },
-  { id: 'corn',    name: 'Sweetcorn',    price: 25,  lure: 1.15, loves: ['crucian', 'bream', 'chub', 'roach'], note: 'Bright grains the carp family cannot leave.' },
-  { id: 'fly',     name: 'Dawn Fly',     price: 45,  lure: 1.2,  loves: ['trout', 'grayling', 'chub'], note: 'A hand-tied fly for rising fish.' },
-  { id: 'boilie',  name: 'Plum Boilies', price: 80,  lure: 1.3,  loves: ['barbel', 'catfish', 'bream', 'koi'], note: 'Big-fish bait. Slow, selective, worth it.' },
-  { id: 'spinner', name: 'Brass Spinner',price: 120, lure: 1.35, loves: ['pike', 'perch', 'trout'], note: 'Flash and thump. Predators charge it.' },
+  { id: 'worm',    name: 'Garden Worms', price: 0,   lure: 1.0,  loves: ['perch', 'roach', 'tench', 'eel', 'dace', 'burbot'], note: 'Honest bait. Everything nibbles.' },
+  { id: 'corn',    name: 'Sweetcorn',    price: 25,  lure: 1.15, loves: ['crucian', 'bream', 'chub', 'roach', 'rudd', 'mirror', 'ide'], note: 'Bright grains the carp family cannot leave.' },
+  { id: 'fly',     name: 'Dawn Fly',     price: 45,  lure: 1.2,  loves: ['trout', 'grayling', 'chub', 'rainbow', 'bleak', 'dace'], note: 'A hand-tied fly for rising fish.' },
+  { id: 'boilie',  name: 'Plum Boilies', price: 80,  lure: 1.3,  loves: ['barbel', 'catfish', 'bream', 'koi', 'mirror', 'sterlet'], note: 'Big-fish bait. Slow, selective, worth it.' },
+  { id: 'spinner', name: 'Brass Spinner',price: 120, lure: 1.35, loves: ['pike', 'perch', 'trout', 'zander', 'rainbow'], note: 'Flash and thump. Predators charge it.' },
 ];
 
 export const RODS = [
@@ -96,6 +112,21 @@ export const ORDER_GIVERS = [
   { name: 'Brother Ansel',   want: ['bream', 'chub'], count: 3, bonus: 80, line: 'The abbey table feeds twelve on Fridays.' },
   { name: 'Captain Ruy',     want: ['pike', 'catfish'], count: 1, bonus: 160, line: 'Bring me a monster and the harbour drinks free.' },
   { name: 'Little Petra',    want: ['sunfish', 'gudgeon'], count: 3, bonus: 40, line: 'Small ones! For my jar. Please?' },
+  { name: 'Sister Wren',     want: ['rudd', 'mirror'], count: 2, bonus: 95, line: 'Marsh fish for the harvest table, if the herons allow.' },
+  { name: 'Ferryman Cole',   want: ['zander', 'sterlet'], count: 1, bonus: 180, line: 'One millrace monster and your crossings are free all winter.' },
 ];
+
+// The system that rewrites each day: the season turns at dawn, and the
+// fish it favours feed boldly (bite weight x2.2, +30% value). Plan the
+// day around the season, then beat the village derby on total weight.
+export const SEASONS = [
+  { id: 'spring', name: 'Spring', favours: ['tench', 'rudd', 'mirror', 'crucian'], note: 'carp family feed boldly' },
+  { id: 'summer', name: 'Summer', favours: ['sunfish', 'bleak', 'dace', 'chub'], note: 'surface fish rise all day' },
+  { id: 'autumn', name: 'Autumn', favours: ['perch', 'pike', 'zander', 'barbel'], note: 'predators hunt the shallows' },
+  { id: 'winter', name: 'Winter', favours: ['burbot', 'catfish', 'sterlet', 'eel'], note: 'deep fish stir in the cold' },
+];
+export const seasonOf = (day) => SEASONS[(day - 1) % SEASONS.length];
+export const DERBY_RIVALS = ['Marta', 'Old Tomas', 'Ines', 'Brother Ansel', 'Captain Ruy', 'Ferryman Cole'];
+export const DERBY_PRIZES = [140, 70, 35];
 
 export const DAY = { startHour: 5.5, endHour: 20.5, realSeconds: 420 };

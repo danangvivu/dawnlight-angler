@@ -2,7 +2,7 @@
 // the fish, sell the creel, fill the orders, and see what the day was
 // worth. Rendering lives in render.js; this file only moves the world.
 
-import { VIEW, SPOTS, SPECIES, BAITS, RODS, LINES, EXTRAS, ORDER_GIVERS, DAY, phaseAt } from './config.js';
+import { VIEW, SPOTS, SPECIES, BAITS, RODS, LINES, EXTRAS, ORDER_GIVERS, DAY, phaseAt, seasonOf, DERBY_RIVALS, DERBY_PRIZES } from './config.js';
 import { makeRng, clamp, lerp, randRange, pickWeighted } from './rng.js';
 import { sfx } from './audio.js';
 
@@ -25,6 +25,7 @@ export function createGame(seed = 20261213) {
     weather: 'clear', weatherT: 70, jigT: 0,
   };
   rollOrders(g);
+  rollDerby(g);
   stockAmbient(g);
   return g;
 }
@@ -36,6 +37,19 @@ export const bait = (g) => BAITS[g.bait];
 export const phase = (g) => phaseAt(g.hour);
 export const waterBottom = (g) => VIEW.h - 46;
 export const depthToY = (g, frac) => VIEW.surfaceY + frac * (waterBottom(g) - VIEW.surfaceY);
+
+// Village derby: six named rivals post a total-weight target each dawn;
+// your day's catch weight is ranked against them at dusk for coin prizes.
+function rollDerby(g) {
+  g.derby = DERBY_RIVALS.map((name) => ({ name, kg: Math.round((5 + g.rng() * 14) * 10) / 10 }));
+}
+export const season = (g) => seasonOf(g.day);
+export const derbyKg = (g) => g.dayCatch.reduce((s, e) => s + e.kg, 0);
+export function derbyStanding(g) {
+  const mine = derbyKg(g);
+  const board = [...g.derby, { name: 'You', kg: Math.round(mine * 10) / 10 }].sort((a, b) => b.kg - a.kg);
+  return { board, rank: board.findIndex((r) => r.name === 'You') + 1, mine };
+}
 
 function rollOrders(g) {
   const pool = [...ORDER_GIVERS];
@@ -153,6 +167,7 @@ function scheduleBite(g) {
     const feeding = g.hour >= s.hours[0] && g.hour <= s.hours[1];
     if (!feeding) weight *= 0.06;
     if (bait(g).loves.includes(id)) weight *= 2.4;
+    if (season(g).favours.includes(id)) weight *= 2.2; // the season's fish feed boldly
     if (s.stars >= 3 && g.owned.extras.has('charm')) weight *= 1.6;
     const depthGap = Math.abs(s.depthPref - g.depthSet);
     weight *= clamp(1.25 - depthGap * 1.7, 0.12, 1.25);
@@ -174,7 +189,7 @@ function startBite(g) {
   g.mode = 'bite';
   g.biteWindow = clamp(0.85 - SPECIES[g.hook.id].stars * 0.07, 0.45, 0.85);
   g.stats.bites++;
-  splash(g, g.bobber.x, VIEW.surfaceY, 20, 1.15);
+  splash(g, g.bobber.x, VIEW.surfaceY, 30, 1.45); addRipple(g, g.bobber.x, VIEW.surfaceY, true);
   sfx.bite();
 }
 
@@ -182,7 +197,7 @@ function startBite(g) {
 export function jig(g) {
   if (g.mode !== 'waiting' || !g.hook) return;
   g.jigT = 0.5;
-  const predator = ['pike', 'perch', 'trout', 'chub', 'grayling'].includes(g.hook.id);
+  const predator = ['pike', 'perch', 'trout', 'chub', 'grayling', 'zander', 'rainbow'].includes(g.hook.id);
   if (predator) { g.biteTimer = Math.max(0.25, g.biteTimer - 1.4); say(g, 'You jig the bait — something with teeth turns toward it…', 2); }
   else { g.biteTimer += 0.9; say(g, 'The jigging spooks the shy ones. Patience.', 2); }
   addRipple(g, g.bobber.x, VIEW.surfaceY);
@@ -233,9 +248,10 @@ function endFight(g, outcome) {
 function landFish(g, f) {
   const s = SPECIES[f.id];
   const fresh = g.owned.extras.has('creel') ? 1.25 : 1;
-  const value = Math.max(2, Math.round(f.kg * s.value * fresh));
+  const seasonBonus = season(g).favours.includes(f.id) ? 1.3 : 1;
+  const value = Math.max(2, Math.round(f.kg * s.value * fresh * seasonBonus));
   const cm = Math.round(14 + Math.cbrt(f.kg) * 26 + g.rng() * 4);
-  const bossNames = { pike: 'Old Mossback', catfish: 'The Widow', barbel: 'Copperbeard', trout: 'Silver Ghost', eel: 'Mother of Eels' };
+  const bossNames = { pike: 'Old Mossback', catfish: 'The Widow', barbel: 'Copperbeard', trout: 'Silver Ghost', eel: 'Mother of Eels', zander: 'The Millrace Knife', sterlet: 'Old Armour', mirror: 'The Heron\'s Regret' };
   const boss = bossNames[f.id] && f.kg > s.kg[1] * 0.82 ? bossNames[f.id] : null;
   const entry = { id: f.id, kg: f.kg, cm, value: boss ? Math.round(value * 1.6) : value, hour: g.hour, spot: spot(g).name, boss };
   g.creel.push(entry);
@@ -249,7 +265,8 @@ function landFish(g, f) {
   };
   g.lastCatch = entry;
   g.overlay = 'catch';
-  splash(g, VIEW.dockX + 90, VIEW.surfaceY, 34, 1.5);
+  splash(g, VIEW.dockX + 90, VIEW.surfaceY, 42, 1.7);
+  floater(g, VIEW.dockX + 110, VIEW.surfaceY - 90, `${s.name} ${f.kg.toFixed(2)} kg!`, '#a8f0b0');
   sfx.splashBig(); sfx.catchJingle(s.stars);
   for (const order of g.orders) {
     if (!order.done && order.want.includes(f.id)) {
@@ -311,8 +328,13 @@ export function sellCreel(g) {
 function endDay(g) {
   const creelValue = g.creel.reduce((sum, e) => sum + e.value, 0);
   const ordersDone = g.orders.filter((o) => o.done);
+  const derby = derbyStanding(g);
+  const derbyPrize = DERBY_PRIZES[derby.rank - 1] || 0;
+  g.coins += derbyPrize; g.totalEarned += derbyPrize;
   g.dayWorth = {
-    day: g.day, caught: g.dayCatch.length,
+    day: g.day, caught: g.dayCatch.length, season: season(g).name,
+    derbyRank: derby.rank, derbyKg: Math.round(derby.mine * 10) / 10, derbyPrize,
+    derbyLeader: derby.board[0].name,
     best: g.dayCatch.reduce((best, e) => (!best || e.kg > best.kg ? e : best), null),
     creelValue, ordersBonus: ordersDone.reduce((s, o) => s + o.bonus, 0),
     ordersDone: ordersDone.length, coins: g.coins + creelValue,
@@ -324,8 +346,8 @@ function endDay(g) {
 export function nextDay(g) {
   g.day++; g.hour = DAY.startHour; g.dayCatch = []; g.dayWorth = null;
   g.overlay = 'none'; g.mode = 'idle';
-  rollOrders(g); stockAmbient(g);
-  say(g, `Day ${g.day} at ${spot(g).name}. The fish are a little warier, and a little bigger.`, 4);
+  rollOrders(g); rollDerby(g); stockAmbient(g);
+  say(g, `Day ${g.day} — ${season(g).name} at ${spot(g).name}: ${season(g).note}. The derby board is wiped clean.`, 4.5);
 }
 
 // ---------- per-frame update ----------
@@ -456,6 +478,8 @@ function updateFight(g, dt, input) {
   f.x = VIEW.dockX + 90 + f.dist * 760;
   f.y = lerp(f.y, depthToY(g, clamp(0.25 + f.dist * 0.55, 0.2, 0.92)), dt * 1.6);
   if (g.rng() < dt * 6) addRipple(g, f.x, VIEW.surfaceY);
+  if (f.surging > 0 && g.rng() < dt * 26) splash(g, f.x, VIEW.surfaceY, 5, 1.25);
+  else if (f.thrash > 0 && g.rng() < dt * 10) splash(g, f.x, VIEW.surfaceY, 3, 0.8);
   if (f.dist <= 0.045) endFight(g, 'landed');
 }
 

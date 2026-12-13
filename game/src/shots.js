@@ -19,6 +19,9 @@ export function stageShot(g, shot) {
     sunfish: { count: 3, bestKg: 0.31 }, tench: { count: 2, bestKg: 1.87 },
     chub: { count: 2, bestKg: 1.64 }, trout: { count: 1, bestKg: 1.42 },
     crucian: { count: 2, bestKg: 0.74 }, bream: { count: 1, bestKg: 2.3 },
+    dace: { count: 5, bestKg: 0.31 }, rudd: { count: 2, bestKg: 0.66 },
+    rainbow: { count: 1, bestKg: 1.9 }, ide: { count: 2, bestKg: 1.4 },
+    bleak: { count: 7, bestKg: 0.09 }, mirror: { count: 1, bestKg: 3.8 },
   };
   g.creel = [
     { id: 'perch', kg: 0.86, cm: 31, value: 22, hour: 7.2, spot: 'Willow Dock' },
