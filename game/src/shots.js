@@ -44,6 +44,8 @@ export function stageShot(g, shot) {
   } else if (shot === 'catch') {
     g.hour = 7.4;
     g.lastCatch = { id: 'koi', kg: 1.62, cm: 52, value: 421, hour: 7.4, spot: 'Willow Dock' };
+    g.creel = [...g.creel, g.lastCatch];
+    g.dayCatch = [...g.creel];
     g.newSpecies = true;
     g.overlay = 'catch';
     say(g, '', 0);

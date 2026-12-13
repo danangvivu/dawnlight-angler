@@ -2,7 +2,7 @@
 // cast and strike, depth and bait, spots, shop, logbook, selling.
 
 import { createGame, update, startCharge, releaseCast, strike, travelTo,
-         cycleBait, sellCreel, nextDay, shopItems, buyShopItem, say } from './game.js';
+         cycleBait, sellCreel, jig, nextDay, shopItems, buyShopItem, say } from './game.js';
 import { drawScene } from './render.js';
 import { createInput, consumeFrame } from './input.js';
 import { initAudio, toggleMute, ambientTick } from './audio.js';
@@ -66,6 +66,7 @@ function handleKeys() {
   if (keys.has('KeyH')) { g.overlay = 'help'; return; }
   if (keys.has('KeyS')) sellCreel(g);
   if (keys.has('Tab')) cycleBait(g, 1);
+  if (keys.has('KeyF')) jig(g);
   if (keys.has('KeyQ')) { g.depthSet = clamp(g.depthSet - 0.12, 0.08, 0.97); say(g, `Hook depth ${(g.depthSet * 100) | 0}% of the water.`, 1.8); }
   if (keys.has('KeyE')) { g.depthSet = clamp(g.depthSet + 0.12, 0.08, 0.97); say(g, `Hook depth ${(g.depthSet * 100) | 0}% of the water.`, 1.8); }
   for (let i = 0; i < 6; i++) if (keys.has(`Digit${i + 1}`)) travelTo(g, i);

@@ -31,6 +31,15 @@ export function drawScene(ctx, g) {
   drawAmbientFish(ctx, g);
   drawDockAndAngler(ctx, g);
   drawLineAndBobber(ctx, g);
+  if (g.weather === 'rain') {
+    ctx.strokeStyle = 'rgba(200,225,245,0.5)'; ctx.lineWidth = 1.4;
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 137 + g.t * 420) % (VIEW.w + 60) - 30;
+      const y = (i * 89 + g.t * 640) % VIEW.surfaceY;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 15); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(70,90,110,0.18)'; ctx.fillRect(0, 0, VIEW.w, VIEW.surfaceY);
+  }
   drawEffects(ctx, g);
   drawHud(ctx, g);
   if (g.mode === 'title') drawTitle(ctx, g);
@@ -347,7 +356,7 @@ function drawHud(ctx, g) {
   if (g.mode === 'title') return;
   panel(ctx, 14, 12, 470, 86);
   text(ctx, `Day ${g.day} · ${spot(g).name}`, 30, 36, 21, '#ffe9a8', 'left', '800');
-  text(ctx, `${formatHour(g.hour)} ${phase(g).label} · wind ${g.wind > 0.25 ? '→' : g.wind < -0.25 ? '←' : 'calm'} · depth ${(g.depthSet * spot(g).depth).toFixed(1)}m (Q/E)`, 30, 62, 14.5, '#cfe3ea');
+  text(ctx, `${formatHour(g.hour)} ${phase(g).label} · ${g.weather} · wind ${g.wind > 0.25 ? '→' : g.wind < -0.25 ? '←' : 'calm'} · depth ${(g.depthSet * spot(g).depth).toFixed(1)}m (Q/E)`, 30, 62, 14.5, '#cfe3ea');
   text(ctx, `${rod(g).name} · ${LINES[g.line].name} · ${bait(g).name} (Tab)`, 30, 84, 14.5, '#cfe3ea');
 
   panel(ctx, 796, 12, 470, 86);
@@ -387,7 +396,7 @@ function drawHud(ctx, g) {
     idle: 'Hold SPACE / mouse to charge the cast, release to throw',
     charging: 'Release to cast — farther water, bigger fish',
     castFly: '…',
-    waiting: 'Wait for the bobber to go under, then strike (SPACE / click)',
+    waiting: 'Wait for the bobber to go under, then strike · F jigs the bait for predators',
     bite: 'STRIKE NOW!',
     fight: 'Hold to reel · release to ease tension · never let it go slack',
   }[g.mode];
@@ -409,8 +418,12 @@ function drawFightHud(ctx, g) {
   ctx.beginPath(); ctx.roundRect(420, 142, Math.max(10, tw), 18, 9); ctx.fill();
   text(ctx, f.tension > 0.92 ? 'EASE OFF — IT WILL SNAP!' : f.tension < 0.07 ? 'TOO SLACK — IT WILL SHAKE FREE!' : 'in the green…',
     640, 176, 15, f.tension > 0.92 || f.tension < 0.07 ? '#ffb35c' : '#a8f0b0', 'center', '800');
-  text(ctx, `Fish stamina ${'▮'.repeat(Math.ceil(clamp(f.stamina / f.staminaMax, 0, 1) * 10))}${'▯'.repeat(10 - Math.ceil(clamp(f.stamina / f.staminaMax, 0, 1) * 10))} · ${Math.round(f.dist * 38)} m out`,
-    640, 196, 14, '#cfe3ea', 'center');
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath(); ctx.roundRect(520, 188, 150, 10, 5); ctx.fill();
+  ctx.fillStyle = '#ffb35c';
+  ctx.beginPath(); ctx.roundRect(520, 188, Math.max(6, 150 * clamp(f.stamina / f.staminaMax, 0, 1)), 10, 5); ctx.fill();
+  text(ctx, 'stamina', 512, 193, 13, '#cfe3ea', 'right');
+  text(ctx, `${Math.round(f.dist * 38)} m out`, 682, 193, 14, '#cfe3ea', 'left', '700');
 }
 
 // ---------- panels ----------
@@ -426,10 +439,11 @@ function drawTitle(ctx, g) {
     'HOLD Space / mouse — charge the cast, release to throw',
     'STRIKE when the bobber goes under (nibbles lie)',
     'HOLD to reel, RELEASE when it surges — watch the tension',
-    'Q / E hook depth · Tab bait · 1–6 spots · B shop · L logbook',
+    'Q / E hook depth · Tab bait · F jig for predators · 1–6 spots',
+    'B shop · L logbook · weather and named boss fish await',
     'S sell creel · P pause · M mute',
     '',
-    'Tench feed at dawn. Eels wait for dark. The koi rises at first light.',
+    'Tench at dawn, eels after dark, Old Mossback in the deep — and the koi at first light.',
   ];
   lines.forEach((line, i) => text(ctx, line, 640, 238 + i * 27, 17.5, i === lines.length - 1 ? '#ffe9a8' : '#f4f1e4', 'center'));
   const pulse = 0.75 + Math.sin(g.t * 3.4) * 0.25;
@@ -443,9 +457,9 @@ function drawCatchCard(ctx, g) {
   if (!e) return;
   const sp = SPECIES[e.id];
   panel(ctx, 390, 150, 500, 400, 0.93);
-  text(ctx, g.newSpecies ? 'NEW SPECIES!' : 'CAUGHT!', 640, 192, 20, '#a8f0b0', 'center', '900');
+  text(ctx, e.boss ? 'A NAMED FISH!' : g.newSpecies ? 'NEW SPECIES!' : 'CAUGHT!', 640, 192, 20, '#a8f0b0', 'center', '900');
   drawFish(ctx, sp, 640, 268, clamp(150 + Math.cbrt(e.kg) * 60, 160, 300), 1, g.t, {});
-  text(ctx, sp.name, 640, 348, 38, '#ffd23e', 'center', '900');
+  text(ctx, e.boss ? `${e.boss} the ${sp.name}` : sp.name, 640, 348, e.boss ? 32 : 38, '#ffd23e', 'center', '900');
   text(ctx, '★'.repeat(sp.stars) + '☆'.repeat(5 - sp.stars), 640, 384, 22, '#ffb35c', 'center');
   text(ctx, `${formatKg(e.kg)} · ${e.cm} cm · worth ${e.value} coins`, 640, 420, 20, '#f4f1e4', 'center', '700');
   text(ctx, `${e.spot} at ${formatHour(e.hour)} · creel now ${g.creel.length} fish (${creelValue(g)}c)`, 640, 450, 15.5, '#cfe3ea', 'center');
@@ -453,7 +467,7 @@ function drawCatchCard(ctx, g) {
 }
 
 function drawShop(ctx, g) {
-  panel(ctx, 240, 70, 800, 580, 0.94);
+  panel(ctx, 252, 78, 776, 564, 0.9);
   text(ctx, `TACKLE SHOP — ${g.coins} coins`, 640, 104, 28, '#ffd23e', 'center', '900');
   const items = shopItems(g);
   items.forEach((item, i) => {
@@ -473,7 +487,7 @@ function drawShop(ctx, g) {
 }
 
 function drawLogbook(ctx, g) {
-  panel(ctx, 190, 60, 900, 600, 0.94);
+  panel(ctx, 202, 68, 876, 584, 0.9);
   text(ctx, `LOGBOOK — ${speciesSeen(g)} of 15 species`, 640, 96, 28, '#ffd23e', 'center', '900');
   Object.entries(SPECIES).forEach(([id, sp], i) => {
     const col = i % 3, row = Math.floor(i / 3);

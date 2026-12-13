@@ -22,6 +22,7 @@ export function createGame(seed = 20261213) {
     ambientFish: [], ripples: [], particles: [], floaters: [],
     stats: { casts: 0, bites: 0, hooked: 0, landed: 0, snapped: 0, escaped: 0 },
     shopIndex: 0, wind: 0, dayWorth: null, newSpecies: false,
+    weather: 'clear', weatherT: 70, jigT: 0,
   };
   rollOrders(g);
   stockAmbient(g);
@@ -163,6 +164,8 @@ function scheduleBite(g) {
   if (g.stats.casts <= 1) wait *= 0.55; // first cast of the day bites fast
   if (phase(g).id === 'night' && g.spotIndex === 5 && g.owned.extras.has('lantern')) wait *= 0.5;
   if (g.hour < s.hours[0] || g.hour > s.hours[1]) wait *= 2.2;
+  if (g.weather === 'rain') wait *= 0.72;
+  if (g.weather === 'overcast') wait *= 0.88;
   g.biteTimer = wait;
   g.nibbleAt = wait * randRange(g.rng, 0.35, 0.7);
 }
@@ -173,6 +176,17 @@ function startBite(g) {
   g.stats.bites++;
   splash(g, g.bobber.x, VIEW.surfaceY, 20, 1.15);
   sfx.bite();
+}
+
+// Jigging the bait: predators charge a moving lure, shy fish drift off.
+export function jig(g) {
+  if (g.mode !== 'waiting' || !g.hook) return;
+  g.jigT = 0.5;
+  const predator = ['pike', 'perch', 'trout', 'chub', 'grayling'].includes(g.hook.id);
+  if (predator) { g.biteTimer = Math.max(0.25, g.biteTimer - 1.4); say(g, 'You jig the bait — something with teeth turns toward it…', 2); }
+  else { g.biteTimer += 0.9; say(g, 'The jigging spooks the shy ones. Patience.', 2); }
+  addRipple(g, g.bobber.x, VIEW.surfaceY);
+  sfx.nibble();
 }
 
 // Pressing at the wrong moment: too early spooks, in the window hooks.
@@ -221,7 +235,9 @@ function landFish(g, f) {
   const fresh = g.owned.extras.has('creel') ? 1.25 : 1;
   const value = Math.max(2, Math.round(f.kg * s.value * fresh));
   const cm = Math.round(14 + Math.cbrt(f.kg) * 26 + g.rng() * 4);
-  const entry = { id: f.id, kg: f.kg, cm, value, hour: g.hour, spot: spot(g).name };
+  const bossNames = { pike: 'Old Mossback', catfish: 'The Widow', barbel: 'Copperbeard', trout: 'Silver Ghost', eel: 'Mother of Eels' };
+  const boss = bossNames[f.id] && f.kg > s.kg[1] * 0.82 ? bossNames[f.id] : null;
+  const entry = { id: f.id, kg: f.kg, cm, value: boss ? Math.round(value * 1.6) : value, hour: g.hour, spot: spot(g).name, boss };
   g.creel.push(entry);
   g.dayCatch.push(entry);
   g.stats.landed++;
@@ -341,6 +357,17 @@ export function update(g, dt, input) {
   const rate = (DAY.endHour - DAY.startHour) / DAY.realSeconds;
   g.hour += dt * rate * (g.mode === 'waiting' ? 1.35 : 1);
   g.wind = Math.sin(g.t * 0.05 + g.day) * 0.6;
+  g.weatherT -= dt;
+  if (g.weatherT <= 0) {
+    g.weatherT = randRange(g.rng, 55, 110);
+    const roll = g.rng();
+    g.weather = roll < 0.45 ? 'clear' : roll < 0.68 ? 'overcast' : roll < 0.88 ? 'rain' : 'breeze';
+    say(g, { clear: 'The sky clears. Fish rise to the surface.',
+             overcast: 'Cloud cover — fish feed all day under grey light.',
+             rain: 'Rain dimples the water. Fish bite boldly in the rain.',
+             breeze: 'A breeze ruffles the surface and pushes your bobber.' }[g.weather], 3.4);
+  }
+  if (g.weather === 'rain' && g.rng() < dt * 22) addRipple(g, randRange(g.rng, 320, 1250), VIEW.surfaceY);
   if (g.hour >= DAY.endHour) { endDay(g); return; }
 
   if (g.mode === 'charging') {
